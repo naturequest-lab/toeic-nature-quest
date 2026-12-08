@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17243c">
+<title>TOEIC Nature Quest</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#fff;background:linear-gradient(160deg,#101b36,#243d54 55%,#315b59);min-height:100vh}
+main{max-width:520px;margin:auto;padding:24px 18px 40px}
+header{text-align:center;padding:28px 0}
+h1{font-size:30px;margin:8px 0;color:#f7dca0}
+.sub{color:#c5d6d8;font-size:14px}
+.panel{background:#ffffff14;border:1px solid #ffffff30;border-radius:22px;padding:22px;margin:16px 0;backdrop-filter:blur(8px)}
+button{border:0;border-radius:14px;padding:15px;width:100%;font-size:16px;font-weight:bold;margin:7px 0;cursor:pointer}
+.primary{background:#e9c77e;color:#26334a}
+.choice{background:#ffffff18;color:white;border:1px solid #ffffff45;text-align:left}
+.choice:disabled{opacity:1}
+.choice.correct{background:#286b55}
+.choice.wrong{background:#8b4050}
+.small{font-size:13px;color:#c5d6d8}
+.hidden{display:none}
+.bar{height:8px;background:#ffffff30;border-radius:9px;overflow:hidden;margin:12px 0}
+.fill{height:100%;background:#e9c77e;width:0}
+.word{font-size:36px;text-align:center;margin:28px 0 8px;font-weight:bold}
+.example{font-size:14px;color:#d4e0dc;text-align:center;line-height:1.6}
+#feedback{text-align:center;min-height:55px;line-height:1.5}
+footer{text-align:center;color:#b8c9cb;font-size:12px;margin-top:25px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div style="font-size:42px">🌙🌲✨</div>
+<h1>TOEIC Nature Quest</h1>
+<div class="sub">Explore the forest. Discover new words.</div>
+</header>
+
+<section id="home" class="panel">
+<h2>🌿 Welcome, Adventurer!</h2>
+<p>魔法の森を冒険しながら、TOEIC英単語を覚えよう！</p>
+<p>📖 1回の冒険：50問</p>
+<p>⭐ 正解を重ねてレベルアップ！</p>
+<button class="primary" onclick="start()">冒険を始める ✨</button>
+<p class="small" style="text-align:center">まずは基本単語からスタート！</p>
+</section>
+
+<section id="quiz" class="panel hidden">
+<div style="display:flex;justify-content:space-between">
+<span id="number">Question 1 / 50</span>
+<span id="score">⭐ 0</span>
+</div>
+<div class="bar"><div id="fill" class="fill"></div></div>
+<div class="word" id="word"></div>
+<div class="example" id="example"></div>
+<p style="text-align:center">この英単語の意味は？</p>
+<div id="choices"></div>
+<div id="feedback"></div>
+<button id="next" class="primary hidden" onclick="next()">次の問題へ →</button>
+</section>
+
+<section id="result" class="panel hidden">
+<h2>🌟 Adventure Complete!</h2>
+<div style="font-size:48px;text-align:center">🏆</div>
+<h2 id="finalscore" style="text-align:center"></h2>
+<p id="message" style="text-align:center"></p>
+<h3>📚 復習する単語</h3>
+<div id="review" class="small"></div>
+<button class="primary" onclick="start()">もう一度冒険する</button>
+<button class="choice" onclick="home()">ホームに戻る</button>
+</section>
+<footer>TOEIC Nature Quest · Learn at your own pace 🌳</footer>
+</main>
+
+<script>
+const words=[
+["accept","受け入れる","We accept credit cards."],
+["achieve","達成する","She achieved her goal."],
+["advertise","宣伝する","We advertise our products."],
+["agree","同意する","I agree with your idea."],
+["allow","許可する","The hotel allows pets."],
+["apply","申し込む","Please apply online."],
+["appointment","予約・約束","I have an appointment."],
+["arrange","手配する","We arranged a meeting."],
+["available","利用できる","Rooms are available."],
+["benefit","利益・利点","This plan has many benefits."],
+["budget","予算","We have a small budget."],
+["cancel","キャンセルする","They canceled the meeting."],
+["client","顧客","Our client is waiting."],
+["confirm","確認する","Please confirm your order."],
+["contact","連絡する","Contact me by email."],
+["convenient","便利な","This location is convenient."],
+["customer","顧客","The customer needs help."],
+["deadline","締め切り","The deadline is Friday."],
+["deliver","配達する","We deliver packages."],
+["department","部署","She works in sales department."],
+["develop","開発する","We develop new products."],
+["employee","従業員","Every employee attended."],
+["equipment","設備・機器","Office equipment is new."],
+["estimate","見積もる","Please estimate the cost."],
+["experience","経験","She has work experience."],
+["facility","施設","The facility is clean."],
+["increase","増加する","Sales increased this year."],
+["information","情報","Thank you for the information."],
+["interview","面接","I have a job interview."],
+["invoice","請求書","Please check the invoice."],
+["manage","管理する","He manages the store."],
+["manufacture","製造する","They manufacture cars."],
+["negotiate","交渉する","We negotiated the price."],
+["notice","通知・お知らせ","Please read the notice."],
+["opportunity","機会","This is a great opportunity."],
+["order","注文する","I ordered a new computer."],
+["participate","参加する","Please participate in the event."],
+["policy","方針・規定","Read the company policy."],
+["prepare","準備する","We prepared the documents."],
+["purchase","購入する","She purchased a ticket."],
+["receive","受け取る","I received your email."],
+["reduce","減らす","We reduced the cost."],
+["require","必要とする","This job requires experience."],
+["schedule","予定・日程","Check the meeting schedule."],
+["shipment","発送・出荷","The shipment arrived today."],
+["submit","提出する","Submit the report today."],
+["support","支援する","We support our customers."],
+["training","研修","Training starts tomorrow."],
+["vacancy","空き・求人","There is a job vacancy."],
+["various","さまざまな","We offer various services."]
+];
+
+let questions=[],index=0,points=0,missed=[],locked=false;
+
+function shuffle(a){return a.sort(()=>Math.random()-.5)}
+function start(){
+ questions=shuffle([...words]).slice(0,50);
+ index=0;points=0;missed=[];locked=false;
+ show("quiz");render();
+}
+function render(){
+ locked=false;
+ let w=questions[index];
+ document.getElementById("number").textContent=`Question ${index+1} / 50`;
+ document.getElementById("score").textContent=`⭐ ${points}`;
+ document.getElementById("fill").style.width=(index/50*100)+"%";
+ document.getElementById("word").textContent=w[0];
+ document.getElementById("example").textContent=w[2];
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").classList.add("hidden");
+ let options=shuffle([w[1],...shuffle(words.filter(x=>x!==w)).slice(0,3).map(x=>x[1])]);
+ let area=document.getElementById("choices");area.innerHTML="";
+ options.forEach(option=>{
+  let b=document.createElement("button");
+  b.className="choice";b.textContent=option;
+  b.onclick=()=>answer(option,w,b);
+  area.appendChild(b);
+ });
+}
+function answer(option,w,button){
+ if(locked)return;locked=true;
+ let correct=option===w[1];
+ if(correct){points++;document.getElementById("feedback").textContent="✨ 正解！ Great job!";}
+ else{missed.push(w);document.getElementById("feedback").textContent="🌱 正解は「"+w[1]+"」だよ！";}
+ document.querySelectorAll("#choices button").forEach(b=>{
+  b.disabled=true;
+  if(b.textContent===w[1])b.classList.add("correct");
+  else if(b===button)b.classList.add("wrong");
+ });
+ document.getElementById("score").textContent=`⭐ ${points}`;
+ document.getElementById("next").classList.remove("hidden");
+ document.getElementById("next").textContent=index===49?"結果を見る 🏆":"次の問題へ →";
+}
+function next(){
+ if(index===49){finish();return;}
+ index++;render();
+}
+function finish(){
+ show("result");
+ document.getElementById("finalscore").textContent=`${points} / 50 問正解！`;
+ document.getElementById("message").textContent=points>=45?"素晴らしい！森のマスターだね！🌟":points>=35?"すごい！着実に成長しているよ！🌿":"冒険お疲れさま！復習してまた挑戦しよう！🌱";
+ document.getElementById("review").innerHTML=missed.length?missed.map(w=>`<p><b>${w[0]}</b> — ${w[1]}<br>${w[2]}</p>`).join(""):"全問正解！復習する単語はないよ！🎉";
+}
+function home(){show("home")}
+function show(id){
+ ["home","quiz","result"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+</script>
+</body>
+</html>
